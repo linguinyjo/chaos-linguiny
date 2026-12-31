@@ -231,7 +231,7 @@ abilities: [
 {"n":"Cursed tune 2","t":"spell","c":"Bard","l":71,"d":"Damage over time to the target.","mp":150,"cl":3,"cd":0,"g":250000,"r":[3,40,3,26,3],"pr":[],"it":[],"w":["Your teacher on this path"]},
 {"n":"Double Rake 1","t":"skill","c":"Disciple","l":71,"d":"Deals heavy damage to the enemy in front of you.","mp":0,"cl":null,"cd":14,"g":250000,"r":[35,3,3,60,15],"pr":[],"it":[],"w":["Your teacher on this path"]},
 {"n":"Dune Swipe 1","t":"skill","c":"Gladiator","l":71,"d":"Deals moderate damage to surrounding enemies.","mp":0,"cl":null,"cd":18,"g":250000,"r":[82,3,3,46,28],"pr":[],"it":[],"w":["Your teacher on this path"]},
-{"n":"Frenzy 2","t":"spell","c":"Gladiator","l":71,"d":"Hit harder for 5 minutes, at the cost of 30 AC.","mp":0,"cl":1,"cd":10,"g":250000,"r":[76,3,3,42,26],"pr":[],"it":[],"w":["Your teacher on this path"]},
+{"n":"Frenzy 2","t":"spell","c":"Gladiator","l":71,"d":"Take 30% more damage, but deal 20% more damage.","mp":0,"cl":1,"cd":10,"g":250000,"r":[76,3,3,42,26],"pr":[],"it":[],"w":["Your teacher on this path"]},
 {"n":"Great blind snare","t":"spell","c":"Archer","l":71,"d":"Drops a trap that blinds the enemy that steps on it for 26 seconds.","mp":100,"cl":1,"cd":0,"g":250000,"r":[13,20,9,6,25],"pr":[],"it":[],"w":["Baltasar in Rucesion"]},
 {"n":"Great poison snare","t":"spell","c":"Archer","l":71,"d":"Drops a trap that poisons the enemy that steps on it for 24 seconds.","mp":100,"cl":1,"cd":0,"g":250000,"r":[10,10,7,20,30],"pr":[],"it":[],"w":["Baltasar in Rucesion"]},
 {"n":"Great sleep snare","t":"spell","c":"Archer","l":71,"d":"Drops a trap that puts the enemy that steps on it to sleep for 20 seconds.","mp":100,"cl":1,"cd":0,"g":250000,"r":[8,9,20,8,35],"pr":[],"it":[],"w":["Baltasar in Rucesion"]},
