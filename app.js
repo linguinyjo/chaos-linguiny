@@ -5,7 +5,13 @@ const num = n => Number(n).toLocaleString('en-GB'), span = ([a, b]) => a === b ?
 const cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.toLowerCase();
 const areaOf = Object.fromEntries(G.areas.map(a => [a.k, a])), classOf = Object.fromEntries(G.classes.map(c => [c.n, c]));
 const byName = (a, b) => a.n.localeCompare(b.n), hunts = G.areas.filter(a => a.l).sort(byName);
-let mark = '', level = '';
+let mark = '', upTo = '';
+/* The guide speaks in circles, as the server defines them. A level partway through a circle is still named, since it is what a player must reach. */
+const STARTS = [1, 11, 41, 71, 99], circle = l => STARTS.filter(s => s <= l).length, lastOf = c => (STARTS[c] || 100) - 1;
+const circles = (a, b) => circle(a) === circle(b || a) ? `${circle(a)}` : `${circle(a)}–${circle(b)}`;
+const exact = (a, b) => STARTS.includes(a) && (!b || b === lastOf(circle(b))) ? '' : b ? `levels ${a}–${b}` : `level ${a}`;
+const circleText = (a, b) => `circle${circle(a) === circle(b || a) ? "" : "s"} ${circles(a, b)}${exact(a, b) ? ` (${exact(a, b)})` : ''}`;
+const circleCell = (a, b) => `<span data-v="${a}">${circles(a, b)}</span>${exact(a, b) ? ` <span class="dim">${exact(a, b)}</span>` : ''}`;
 
 /* cols: [heading, row => html, class of the cell]. The first column names the row. A column with nothing in it is left out. */
 const table = (cols, rows, name = r => r.n) => {
@@ -25,9 +31,9 @@ const tree = (kind, list, on) => {
   return `<nav class="tree" aria-label="Common or class">${tab('Common', 'first')}${kin.map(([b, adv]) => `${tab(b, 'first')}<div class="under">${adv.map(c => tab(c)).join('')}</div>`).join('')}</nav>
   <label class="pick"><span>Class</span><select id="pick">${opt('Common')}${kin.map(([b, adv]) => opt(b) + adv.map(c => opt(c, `\u00a0\u00a0\u00a0${c}`)).join('')).join('')}</select></label>`;
 };
-/* buttons that jump to a table, and the level box */
+/* buttons that jump to a table, and the circle list */
 const tools = heads => `<div class="tools"><div class="jump">${heads.length > 1 ? heads.map(h => `<button type="button" data-jump="${h}">${h}</button>`).join('') : ''}</div>
-  <label class="level">Show up to level <input id="level" type="number" min="1" max="99" inputmode="numeric" placeholder="Any" value="${level}"></label></div><p class="none" id="none" hidden>Nothing here at that level yet.</p>`;
+  <label class="level">Show up to <select id="level"><option value="">Any circle</option>${[1, 2, 3, 4].map(c => `<option value="${c}"${upTo === String(c) ? ' selected' : ''}>Circle ${c} (levels ${STARTS[c - 1]}–${lastOf(c)})</option>`).join('')}</select></label></div><p class="none" id="none" hidden>Nothing here at that circle yet.</p>`;
 const block = (h, t) => `<div class="block" data-h="${h}"><h2 class="band">${h}</h2>${t}</div>`;
 const itemLink = n => { const e = G.equipment.find(x => x.n === n); return e ? `<a href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(n)}">${esc(n)}</a>` : esc(n); };
 const areaKey = Object.fromEntries(G.areas.map(a => [a.n, a.k]));
@@ -35,7 +41,7 @@ const beastLink = (n, area) => `<a href="#area-${areaKey[area]}" data-mark="${es
 
 /* ---------- tables ---------- */
 const abilityTable = (rows, spells) => table([
-  ['Name', a => esc(a.n)], ['Level', a => a.l, 'num'],
+  ['Name', a => esc(a.n)], ['Circle', a => circleCell(a.l), 'circle'],
   ['Stats<small>Str Int Wis Con Dex</small>', a => a.r ? a.r.join(' ') : '', 'n'],
   ['Description', a => esc(a.d), 'wide'],
   ...(spells ? [['Mana', a => num(a.mp || 0), 'num'], ['Lines', a => a.cl || '0', 'num']] : []),
@@ -55,22 +61,22 @@ const where = e => {
 const effect = e => [...e.m.map(([k, v]) => `${v > 0 ? '+' : ''}${num(v)} ${k}`), ...(e.e ? [e.e === 'random' ? 'Random element' : `${cap(e.e)} ${e.s === 'necklace' ? 'attack' : 'defense'}`] : [])].join(', ');
 const PLURAL = { weapon: 'Weapons', armor: 'Armor', shield: 'Shields', helmet: 'Helmets', necklace: 'Necklaces', earrings: 'Earrings', ring: 'Rings', gauntlet: 'Gauntlets', belt: 'Belts', greaves: 'Greaves', boots: 'Boots' };
 const itemTables = g => Object.keys(PLURAL).map(s => [s, G.equipment.filter(e => e.s === s && groupsOf(e).includes(g))]).filter(x => x[1].length).map(([s, l]) => block(PLURAL[s], table([
-  ['Name', e => esc(e.n)], ['Level', e => e.l, 'num'], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''], ['Effect', effect, 'wide'],
+  ['Name', e => esc(e.n)], ['Circle', e => circleCell(e.l), 'circle'], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''], ['Effect', effect, 'wide'],
   ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? num(e.p) : '<span class="dim">Not sold</span>', 'num'], ['Where to get it', where, 'wide']
 ], l))).join('');
 const fold = (l, n, what) => l.length > n ? `<details><summary>${l.length} ${what}</summary>${l.join(', ')}</details>` : l.join(', ');
 const HUE = { fire: '#d2553d', water: '#4a86b8', wind: '#8fae7c', earth: '#a9793f', light: '#e0c050', darkness: '#6d5a80' };
 const beastTable = rows => table([
-  ['Name', m => esc(m.n)], ['Level', m => span(m.l), 'num'], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
+  ['Name', m => esc(m.n)], ['Circle', m => `<span data-v="${m.l[0]}">${circles(...m.l)}</span>`, 'circle'], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
   ['HP', m => span(m.hp), 'num'], ['AC', m => span(m.ac), 'num'], ['Exp', m => span(m.xp), 'num'], ['Element', m => m.e === 'none' ? '' : m.e === 'random' ? 'Random' : `<span class="el" style="--e:${HUE[m.e] || 'gray'}">${cap(m.e)}</span>`], ['Attacks first', m => m.ag ? 'Yes' : 'No'],
   ['Drops', m => fold(m.dr.map(([i, c]) => `${itemLink(i)} <span class="dim">${c}</span>`), 4, 'items'), 'wide'],
   ['Spells', m => fold(m.sp.map(esc), 4, 'spells')]
 ], rows);
-const entry = a => a.only ? `${a.only}s only` : a.gate ? (a.gate[1] ? `Levels ${a.gate[0]} to ${a.gate[1]}` : `Level ${a.gate[0]} and up`) : 'Everyone';
+const entry = a => a.only ? `${a.only}s only` : a.gate ? (a.gate[1] ? cap(circleText(...a.gate)) : `Circle ${circle(a.gate[0])} and up${exact(a.gate[0]) ? ` (from ${exact(a.gate[0])})` : ''}`) : 'Everyone';
 const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n)}</a>`], ['Description', a => esc(a.d), 'wide'], ['Who may enter', entry]], rows);
 
 const questTable = (rows, cls) => table([
-  ['Name', q => esc(q.n)], ['Level', q => q.h ? `${q.l}–${q.h}` : q.l, 'num'], ...(cls ? [['Class', q => esc(q.c)]] : []),
+  ['Name', q => esc(q.n)], ['Circle', q => circleCell(q.l, q.h), 'circle'], ...(cls ? [['Class', q => esc(q.c)]] : []),
   ['Start', q => q.w ? `${esc(q.w[0])}<br><a href="#area-${q.w[2]}">${esc(q.w[1])}</a>` : 'Someone you have to find'],
   ['What to do', q => esc(q.d), 'wide'], ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' ', 'mid'],
   ['Again', q => q.again === null ? ' ' : q.again < 0 ? 'As often as you like' : q.again ? `Every ${q.again} hours` : 'Once']
@@ -91,7 +97,7 @@ const gearPage = g => { const t = itemTables(g); return `<section class="split">
 const classPage = n => {
   const c = classOf[n], gear = [n, c?.b].find(g => gearGroups.includes(g)), t = abilities(c ? n : '');
   return `<section class="split">${tree('class', order, n)}<div><h1>${n}</h1><p class="lead">${c ? esc(c.d) : 'Skills and spells that anyone can learn, whatever their class.'}</p>
-  ${c ? `<p class="dim" style="margin-top:10px">${c.b ? `An advanced path for a ${c.b} of level 50. You start again at level 1 and keep your ${c.b} abilities.${c.q ? ' Finding the right teacher is up to you.' : ''}` : 'Chosen at the Temple of Paths in Mileth.'}</p>` : ''}
+  ${c ? `<p class="dim" style="margin-top:10px">${c.b ? `An advanced path for a circle 3 ${c.b} (level 50). You start again at circle 1 and keep your ${c.b} abilities.${c.q ? ' Finding the right teacher is up to you.' : ''}` : 'Chosen at the Temple of Paths in Mileth.'}</p>` : ''}
   ${gear ? `<a class="more" href="#equipment-${low(gear)}">See ${gear} equipment</a>` : ''}${tools(heads(t))}${t}</div></section>`;
 };
 const areaPage = a => {
@@ -103,8 +109,8 @@ const areaPage = a => {
 
 /* ---------- moving around ---------- */
 const useLevel = () => {
-  const max = Number(level) || Infinity, blocks = [...page.querySelectorAll('.block')];
-  blocks.forEach(b => { const rows = [...b.querySelectorAll('tr[data-lv]')]; rows.forEach(r => r.hidden = r.dataset.lv > max); b.hidden = rows.every(r => r.hidden); });
+  const max = Number(upTo) || Infinity, blocks = [...page.querySelectorAll('.block')];
+  blocks.forEach(b => { const rows = [...b.querySelectorAll('tr[data-lv]')]; rows.forEach(r => r.hidden = circle(+r.dataset.lv) > max); b.hidden = rows.every(r => r.hidden); });
   page.querySelectorAll('[data-jump]').forEach(j => j.hidden = blocks.find(b => b.dataset.h === j.dataset.jump).hidden);
   if ($('none')) $('none').hidden = blocks.some(b => !b.hidden);
 };
@@ -114,7 +120,7 @@ const bar = find.closest('.find');
 const show = keep => {
   const h = location.hash.slice(1) || 'home', [kind, ...rest] = h.split('-'), tail = rest.join('-'), pick = list => list.find(g => low(g) === tail);
   const c = kind === 'class' && pick(order), a = kind === 'area' && areaOf[tail], g = kind === 'equipment' && (pick(gearGroups) || 'Common');
-  if (mark) level = '';   // never hide the row someone searched for
+  if (mark) upTo = '';   // never hide the row someone searched for
   document.querySelector('header').append(bar);   // the one search box sits in the banner on the front page, else in the header
   page.innerHTML = c ? classPage(c) : a ? areaPage(a) : g ? gearPage(g) : (V[h] || V.home)();
   $('slot')?.append(bar); useLevel(); fit();
@@ -130,8 +136,8 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-sort]');
   if (s) {
     const th = s.closest('th'), at = th.cellIndex, up = th.getAttribute('aria-sort') !== 'ascending', body = th.closest('table').tBodies[0];
-    /* a price or level sorts by its first number, everything else by its words; empty cells go last */
-    const val = r => { const t = r.cells[at].textContent.trim(), n = th.className === 'num' ? parseFloat(t.replace(/,/g, '')) : NaN; return Number.isNaN(n) ? (th.className === 'num' || t === '–' ? '' : t) : n; };
+    /* a circle sorts by the level behind it, a price by its first number, everything else by its words; empty cells go last */
+    const val = r => { const v = r.cells[at].querySelector('[data-v]'); if (v) return +v.dataset.v; const t = r.cells[at].textContent.trim(), n = th.className === 'num' ? parseFloat(t.replace(/,/g, '')) : NaN; return Number.isNaN(n) ? (th.className === 'num' || t === '–' ? '' : t) : n; };
     th.closest('tr').querySelectorAll('[aria-sort]').forEach(x => x.removeAttribute('aria-sort')); th.setAttribute('aria-sort', up ? 'ascending' : 'descending');
     body.append(...[...body.rows].map(r => [val(r), r]).sort(([a], [b]) => a === '' || b === '' ? (a === '') - (b === '') : (typeof a === 'number' ? a - b : a.localeCompare(b)) * (up ? 1 : -1)).map(x => x[1]));
   }
@@ -145,14 +151,14 @@ find.addEventListener('input', () => {
   const row = (attr, n, t) => `<a ${attr}><span>${esc(n)}<small>${esc(t)}</small></span></a>`;
   const by = (l, f) => l.filter(x => low(x.n).includes(q)).sort((a, b) => low(a.n).indexOf(q) - low(b.n).indexOf(q)).slice(0, 5).map(f);
   found.innerHTML = [...by(G.classes, c => row(`href="#class-${low(c.n)}"`, c.n, 'Class')), ...by(G.areas, a => row(`href="#area-${a.k}"`, a.n, 'Area')),
-    ...by(G.abilities, a => row(`href="#class-${low(a.c || 'Common')}" data-mark="${esc(a.n)}"`, a.n, `${cap(a.t)}, ${a.c || 'Common'}, level ${a.l}`)),
-    ...by(G.equipment, e => row(`href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(e.n)}"`, e.n, `Equipment, ${groupsOf(e).join(', ')}, level ${e.l}`)),
-    ...by(G.quests, q => row(`href="#quests" data-mark="${esc(q.n)}"`, q.n, `Quest, level ${q.h ? `${q.l} to ${q.h}` : q.l}`)),
-    ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, level ${span(m.l)}`))].join('') || '<p>Nothing is called that.</p>';
+    ...by(G.abilities, a => row(`href="#class-${low(a.c || 'Common')}" data-mark="${esc(a.n)}"`, a.n, `${cap(a.t)}, ${a.c || 'Common'}, ${circleText(a.l)}`)),
+    ...by(G.equipment, e => row(`href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(e.n)}"`, e.n, `Equipment, ${groupsOf(e).join(', ')}, ${circleText(e.l)}`)),
+    ...by(G.quests, q => row(`href="#quests" data-mark="${esc(q.n)}"`, q.n, `Quest, ${circleText(q.l, q.h)}`)),
+    ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, circle${circle(m.l[0]) === circle(m.l[1]) ? "" : "s"} ${circles(...m.l)}`))].join('') || '<p>Nothing is called that.</p>';
 });
 find.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } if (e.key === 'Enter' && e.target === find) found.querySelector('a')?.click(); });
 page.addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
-page.addEventListener('input', e => { if (e.target.id === 'level') { level = e.target.value; useLevel(); } });
+page.addEventListener('input', e => { if (e.target.id === 'level') { upTo = e.target.value; useLevel(); } });
 addEventListener('resize', fit); document.fonts?.ready.then(fit);
 addEventListener('hashchange', () => show());
 show(true);

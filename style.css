@@ -48,7 +48,7 @@ section{padding:clamp(24px,3.5vw,44px) var(--side) 56px}
 .tree a:hover{background:var(--panel)}.tree a[aria-current]{background:var(--lift);color:var(--strong);font-weight:700}
 .pick{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:22px}
-.level{display:flex;align-items:center;gap:10px;white-space:nowrap}.level input{width:84px}
+.level{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .none{margin-top:28px;color:var(--dim)}
 
 .scroll{overflow-x:auto}.scroll.fits{overflow:visible}
@@ -77,3 +77,5 @@ td a,tbody th a,summary{color:var(--link);text-underline-offset:3px;text-decorat
  .data tbody tr>*{background:none}.data tbody tr.mark{background:var(--mark)}.data th,.data td{display:block;border:0;text-align:left;padding:2px 0!important;min-width:0;white-space:normal}.data summary{white-space:normal}.data tbody th{font:700 20px/1.2 var(--title);padding-bottom:6px!important}
  .data td{padding-left:8.5em!important;min-height:26px}.data td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--dim)}
 }
+
+td.circle{white-space:nowrap}
