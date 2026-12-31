@@ -64,6 +64,14 @@ const beastTable = rows => table([
 const entry = a => a.gate ? (a.gate[1] ? `Levels ${a.gate[0]} to ${a.gate[1]}` : `Level ${a.gate[0]} and up`) : 'Everyone';
 const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n)}</a>`], ['Description', a => esc(a.d), 'wide'], ['Who may enter', entry]], rows);
 
+const questTable = (rows, cls) => table([
+  ['Name', q => esc(q.n)], ['Level', q => q.h ? `${q.l} to ${q.h}` : q.l], ...(cls ? [['Class', q => esc(q.c)]] : []),
+  ['Start', q => q.w ? `${esc(q.w[0])}<br><a href="#area-${q.w[2]}">${esc(q.w[1])}</a>` : 'Someone you have to find'],
+  ['What to do', q => esc(q.d), 'wide'], ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' '],
+  ['Again', q => q.again === null ? ' ' : q.again < 0 ? 'As often as you like' : q.again ? `Every ${q.again} hours` : 'Once']
+], rows);
+const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 'The dugons of the monk'], ['path', 'Advanced paths']];
+
 /* ---------- pages ---------- */
 const V = {
   home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>A player's guide to the classes, magic, gear, monsters and places of the world.</p><div class="btns"><a class="btn" href="#classes">Choose a class</a><a class="btn two" href="#areas">See the world</a></div></div></section>
@@ -76,6 +84,7 @@ const V = {
   <li><h3>Begin again at 50</h3><p>An advanced path starts you over at level 1. You keep what your first class taught you, and climb to 99.</p></li></ol></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
   ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><h2>${b.n}</h2><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
+  quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
   areas: () => `<section><div class="head"><div><h1>Areas</h1><p>Open a place to see its monsters, shops and trainers.</p></div></div><h2 class="band">Places with monsters</h2>${areaTable(hunts)}<h2 class="band">Towns and quiet places</h2>${areaTable(G.areas.filter(a => !a.l).sort(byName))}</section>`
 };
 const gearPage = g => `<section><div class="head"><div><h1>${g} equipment</h1><p>${g === 'Common' ? 'Any class can wear these.' : `Made for the ${g}. Common equipment fits every class.`} A lower AC is better: it means you take less damage.</p></div></div>${tabs('equipment', gearGroups, g)}${itemTables(g)}</section>`;
@@ -117,6 +126,7 @@ find.addEventListener('input', () => {
   found.innerHTML = [...by(G.classes, c => row(`href="#class-${low(c.n)}"`, c.n, 'Class')), ...by(G.areas, a => row(`href="#area-${a.k}"`, a.n, 'Area')),
     ...by(G.abilities, a => row(`href="#class-${low(a.c || 'Common')}" data-mark="${esc(a.n)}"`, a.n, `${cap(a.t)}, ${a.c || 'Common'}, level ${a.l}`)),
     ...by(G.equipment, e => row(`href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(e.n)}"`, e.n, `Equipment, ${groupsOf(e).join(', ')}, level ${e.l}`)),
+    ...by(G.quests, q => row(`href="#quests" data-mark="${esc(q.n)}"`, q.n, `Quest, level ${q.h ? `${q.l} to ${q.h}` : q.l}`)),
     ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, level ${span(m.l)}`))].join('') || '<p>Nothing is called that.</p>';
 });
 find.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } if (e.key === 'Enter' && e.target === find) found.querySelector('a')?.click(); });
