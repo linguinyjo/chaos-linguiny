@@ -1,7 +1,7 @@
 {
 const G = window.GUIDE, $ = id => document.getElementById(id), page = $('page'), find = $('find'), found = $('found');
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = n => Number(n).toLocaleString('en-GB'), span = ([a, b]) => a === b ? num(a) : `${num(a)} to ${num(b)}`;
+const num = n => Number(n).toLocaleString('en-GB'), span = ([a, b]) => a === b ? num(a) : a < 0 || b < 0 ? `${num(a)} to ${num(b)}` : `${num(a)}–${num(b)}`;
 const cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.toLowerCase();
 const areaOf = Object.fromEntries(G.areas.map(a => [a.k, a])), classOf = Object.fromEntries(G.classes.map(c => [c.n, c]));
 const byName = (a, b) => a.n.localeCompare(b.n), hunts = G.areas.filter(a => a.l).sort(byName);
@@ -11,7 +11,7 @@ let mark = '', level = '';
 const table = (cols, rows, name = r => r.n) => {
   const body = rows.map(r => cols.map(c => c[1](r))), use = cols.map((c, i) => i).filter(i => body.some(b => b[i] !== ''));
   const plain = h => h.replace(/<small>.*/, '');
-  return `<div class="scroll"><table class="data"><thead><tr>${use.map(i => `<th scope="col">${cols[i][0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, k) => `<tr data-n="${esc(name(r))}"${typeof r.l === 'number' ? ` data-lv="${r.l}"` : ''}>${use.map(i => i ? `<td class="${cols[i][2] || ''}" data-l="${plain(cols[i][0])}">${body[k][i] === '' ? 'None' : body[k][i]}</td>` : `<th scope="row">${body[k][0]}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table class="data"><thead><tr>${use.map(i => `<th scope="col" class="${cols[i][2] === 'num' ? 'num' : ''}"><button type="button" data-sort>${cols[i][0]}</button></th>`).join('')}</tr></thead><tbody>${rows.map((r, k) => `<tr data-n="${esc(name(r))}"${typeof r.l === 'number' ? ` data-lv="${r.l}"` : ''}>${use.map(i => i ? `<td class="${cols[i][2] || ''}" data-l="${plain(cols[i][0])}">${body[k][i] === '' ? '<span class="dim">–</span>' : body[k][i]}</td>` : `<th scope="row">${body[k][0]}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 
 /* ---------- which list something belongs to: Common or a class ---------- */
@@ -35,13 +35,13 @@ const beastLink = (n, area) => `<a href="#area-${areaKey[area]}" data-mark="${es
 
 /* ---------- tables ---------- */
 const abilityTable = (rows, spells) => table([
-  ['Name', a => esc(a.n)], ['Level', a => a.l],
+  ['Name', a => esc(a.n)], ['Level', a => a.l, 'num'],
   ['Stats<small>Str Int Wis Con Dex</small>', a => a.r ? a.r.join(' ') : '', 'n'],
   ['Description', a => esc(a.d), 'wide'],
-  ...(spells ? [['Mana', a => a.mp || '0'], ['Lines', a => a.cl || '0']] : []),
-  ['Required skills', a => a.pr.map(esc).join(', ') || (spells ? '' : 'None')],
+  ...(spells ? [['Mana', a => num(a.mp || 0), 'num'], ['Lines', a => a.cl || '0', 'num']] : []),
+  ['Required skills', a => a.pr.map(esc).join(', ') || ''],
   ['Required items', a => [a.g ? `${num(a.g)} coins` : '', ...a.it.map(esc)].filter(Boolean).join(', ')],
-  ['Learned from', a => a.w.map(esc).join(', ')], ['Cooldown', a => `${a.cd}s`]
+  ['Learned from', a => a.w.map(esc).join(', ')], ['Cooldown', a => `${a.cd}s`, 'num']
 ], rows);
 const abilities = c => ['skill', 'spell'].map(t => [t, G.abilities.filter(a => a.t === t && a.c === c)]).filter(x => x[1].length).map(([t, l]) => block(cap(t) + 's', abilityTable(l, t === 'spell'))).join('');
 const where = e => {
@@ -55,21 +55,22 @@ const where = e => {
 const effect = e => [...e.m.map(([k, v]) => `${v > 0 ? '+' : ''}${num(v)} ${k}`), ...(e.e ? [e.e === 'random' ? 'Random element' : `${cap(e.e)} ${e.s === 'necklace' ? 'attack' : 'defense'}`] : [])].join(', ');
 const PLURAL = { weapon: 'Weapons', armor: 'Armor', shield: 'Shields', helmet: 'Helmets', necklace: 'Necklaces', earrings: 'Earrings', ring: 'Rings', gauntlet: 'Gauntlets', belt: 'Belts', greaves: 'Greaves', boots: 'Boots' };
 const itemTables = g => Object.keys(PLURAL).map(s => [s, G.equipment.filter(e => e.s === s && groupsOf(e).includes(g))]).filter(x => x[1].length).map(([s, l]) => block(PLURAL[s], table([
-  ['Name', e => esc(e.n)], ['Level', e => e.l], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''], ['Effect', effect, 'wide'],
-  ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? `${num(e.p)} coins` : 'Not sold', 'n'], ['Where to get it', where, 'wide']
+  ['Name', e => esc(e.n)], ['Level', e => e.l, 'num'], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''], ['Effect', effect, 'wide'],
+  ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? num(e.p) : '<span class="dim">Not sold</span>', 'num'], ['Where to get it', where, 'wide']
 ], l))).join('');
 const fold = (l, n, what) => l.length > n ? `<details><summary>${l.length} ${what}</summary>${l.join(', ')}</details>` : l.join(', ');
+const HUE = { fire: '#d2553d', water: '#4a86b8', wind: '#8fae7c', earth: '#a9793f', light: '#e0c050', darkness: '#6d5a80' };
 const beastTable = rows => table([
-  ['Name', m => esc(m.n)], ['Level', m => span(m.l)], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
-  ['HP', m => span(m.hp)], ['AC', m => span(m.ac)], ['Exp', m => span(m.xp)], ['Element', m => ({ random: 'Random', none: 'None' })[m.e] || cap(m.e)], ['Attacks first', m => m.ag ? 'Yes' : 'No'],
-  ['Drops', m => fold(m.dr.map(([i, c]) => `${itemLink(i)} (${c})`), 4, 'items'), 'wide'],
+  ['Name', m => esc(m.n)], ['Level', m => span(m.l), 'num'], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
+  ['HP', m => span(m.hp), 'num'], ['AC', m => span(m.ac), 'num'], ['Exp', m => span(m.xp), 'num'], ['Element', m => m.e === 'none' ? '' : m.e === 'random' ? 'Random' : `<span class="el" style="--e:${HUE[m.e] || 'gray'}">${cap(m.e)}</span>`], ['Attacks first', m => m.ag ? 'Yes' : 'No'],
+  ['Drops', m => fold(m.dr.map(([i, c]) => `${itemLink(i)} <span class="dim">${c}</span>`), 4, 'items'), 'wide'],
   ['Spells', m => fold(m.sp.map(esc), 4, 'spells')]
 ], rows);
 const entry = a => a.only ? `${a.only}s only` : a.gate ? (a.gate[1] ? `Levels ${a.gate[0]} to ${a.gate[1]}` : `Level ${a.gate[0]} and up`) : 'Everyone';
 const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n)}</a>`], ['Description', a => esc(a.d), 'wide'], ['Who may enter', entry]], rows);
 
 const questTable = (rows, cls) => table([
-  ['Name', q => esc(q.n)], ['Level', q => q.h ? `${q.l} to ${q.h}` : q.l], ...(cls ? [['Class', q => esc(q.c)]] : []),
+  ['Name', q => esc(q.n)], ['Level', q => q.h ? `${q.l}–${q.h}` : q.l, 'num'], ...(cls ? [['Class', q => esc(q.c)]] : []),
   ['Start', q => q.w ? `${esc(q.w[0])}<br><a href="#area-${q.w[2]}">${esc(q.w[1])}</a>` : 'Someone you have to find'],
   ['What to do', q => esc(q.d), 'wide'], ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' ', 'mid'],
   ['Again', q => q.again === null ? ' ' : q.again < 0 ? 'As often as you like' : q.again ? `Every ${q.again} hours` : 'Once']
@@ -78,8 +79,8 @@ const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 
 
 /* ---------- pages ---------- */
 const V = {
-  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p><div id="slot"></div>
-  <nav class="doors" aria-label="Pages">${[['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></div></section>`,
+  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p></div></section><section class="start"><div id="slot"></div>
+  <nav class="doors" aria-label="Pages">${[['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
   ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
   quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
@@ -126,6 +127,14 @@ const show = keep => {
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-mark]');
   if (a) { mark = a.dataset.mark; if (location.hash === a.hash) { e.preventDefault(); show(); } }
+  const s = e.target.closest('[data-sort]');
+  if (s) {
+    const th = s.closest('th'), at = th.cellIndex, up = th.getAttribute('aria-sort') !== 'ascending', body = th.closest('table').tBodies[0];
+    /* a price or level sorts by its first number, everything else by its words; empty cells go last */
+    const val = r => { const t = r.cells[at].textContent.trim(), n = th.className === 'num' ? parseFloat(t.replace(/,/g, '')) : NaN; return Number.isNaN(n) ? (th.className === 'num' || t === '–' ? '' : t) : n; };
+    th.closest('tr').querySelectorAll('[aria-sort]').forEach(x => x.removeAttribute('aria-sort')); th.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+    body.append(...[...body.rows].map(r => [val(r), r]).sort(([a], [b]) => a === '' || b === '' ? (a === '') - (b === '') : (typeof a === 'number' ? a - b : a.localeCompare(b)) * (up ? 1 : -1)).map(x => x[1]));
+  }
   const j = e.target.closest('[data-jump]');
   if (j) { const b = [...page.querySelectorAll('.block')].find(x => x.dataset.h === j.dataset.jump); scrollTo(0, b.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 14); }
   if (a) find.value = '';
