@@ -61,7 +61,7 @@ const beastTable = rows => table([
   ['Drops', m => fold(m.dr.map(([i, c]) => `${itemLink(i)} (${c})`), 4, 'items'), 'wide'],
   ['Spells', m => fold(m.sp.map(esc), 4, 'spells')]
 ], rows);
-const entry = a => a.gate ? (a.gate[1] ? `Levels ${a.gate[0]} to ${a.gate[1]}` : `Level ${a.gate[0]} and up`) : 'Everyone';
+const entry = a => a.only ? `${a.only}s only` : a.gate ? (a.gate[1] ? `Levels ${a.gate[0]} to ${a.gate[1]}` : `Level ${a.gate[0]} and up`) : 'Everyone';
 const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n)}</a>`], ['Description', a => esc(a.d), 'wide'], ['Who may enter', entry]], rows);
 
 const questTable = (rows, cls) => table([
@@ -74,18 +74,11 @@ const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 
 
 /* ---------- pages ---------- */
 const V = {
-  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>A player's guide to the classes, magic, gear, monsters and places of the world.</p><div class="btns"><a class="btn" href="#classes">Choose a class</a><a class="btn two" href="#areas">See the world</a></div></div></section>
-  <section class="alt"><div class="head"><div><h2>Five paths, ten callings</h2><p>Pick one of five classes at the Temple of Paths in Mileth. From level 50 you can take one of its two advanced paths.</p></div></div>
-  <div class="paths">${G.classes.filter(c => !c.b).map(b => `<div class="path"><a href="#class-${low(b.n)}">${b.n}</a><div>${G.classes.filter(c => c.b === b.n).map(c => `<a href="#class-${low(c.n)}">${c.n}</a>`).join('')}</div></div>`).join('')}</div></section>
-  <section><div class="head"><h2>Your first days</h2></div><ol class="steps">
-  <li><h3>Wake in the Dream Meadow</h3><p>A few short lessons teach you to walk, fight and cast. Finish them before you follow the path to Mileth.</p></li>
-  <li><h3>Train in Mileth</h3><p>Speak to Riona in the Mileth Inn. Her training quest opens the way to a class.</p></li>
-  <li><h3>Choose your class</h3><p>Go to the Temple of Paths. Then visit your trainer, and take your first fights to the Mileth Crypt.</p></li>
-  <li><h3>Begin again at 50</h3><p>An advanced path starts you over at level 1. You keep what your first class taught you, and climb to 99.</p></li></ol></section>`,
+  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>A player's guide to the classes, magic, gear, monsters and places of the world.</p><div class="btns"><a class="btn" href="#classes">Choose a class</a><a class="btn two" href="#areas">See the world</a></div></div></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
   ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><h2>${b.n}</h2><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
   quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
-  areas: () => `<section><div class="head"><div><h1>Areas</h1><p>Open a place to see its monsters, shops and trainers.</p></div></div><h2 class="band">Places with monsters</h2>${areaTable(hunts)}<h2 class="band">Towns and quiet places</h2>${areaTable(G.areas.filter(a => !a.l).sort(byName))}</section>`
+  areas: () => `<section><div class="head"><div><h1>Areas</h1><p>Open a place to see its monsters, shops and trainers.</p></div></div><h2 class="band">Places with monsters</h2>${areaTable(hunts)}<h2 class="band">Towns</h2>${areaTable(G.areas.filter(a => !a.l).sort(byName))}</section>`
 };
 const gearPage = g => `<section><div class="head"><div><h1>${g} equipment</h1><p>${g === 'Common' ? 'Any class can wear these.' : `Made for the ${g}. Common equipment fits every class.`} A lower AC is better: it means you take less damage.</p></div></div>${tabs('equipment', gearGroups, g)}${itemTables(g)}</section>`;
 const classPage = n => {
@@ -98,7 +91,7 @@ const classPage = n => {
 const areaPage = a => {
   const m = G.monsters.filter(x => x.a === a.k), road = k => `<a href="#area-${k}">${esc(areaOf[k].n)}</a>`;
   return `<section class="alt"><div class="place"><div><h1>${esc(a.n)}</h1><p style="margin-top:14px;font-size:18px">${esc(a.d)}</p></div>
-  <dl>${a.l ? `<div><dt>Who may enter</dt><dd>${entry(a)}</dd></div>` : ''}${a.walk.length ? `<div><dt>On foot</dt><dd class="roads">${a.walk.map(road).join('')}</dd></div>` : ''}${a.map.length ? `<div><dt>By the world map</dt><dd class="roads">${a.map.map(road).join('')}</dd></div>` : ''}</dl></div></section>
+  <dl>${a.l || a.only ? `<div><dt>Who may enter</dt><dd>${entry(a)}</dd></div>` : ''}${a.walk.length ? `<div><dt>On foot</dt><dd class="roads">${a.walk.map(road).join('')}</dd></div>` : ''}${a.map.length ? `<div><dt>By the world map</dt><dd class="roads">${a.map.map(road).join('')}</dd></div>` : ''}</dl></div></section>
   ${a.shops.length || m.length ? `<section>${a.shops.length ? `<h2 class="band">Shops and trainers</h2>${table([['Name', s => esc(s[0])], ['Place', s => esc(s[1])], ['What they do', s => esc(cap(s[2])), 'wide']], a.shops, s => s[0])}` : ''}${m.length ? `<h2 class="band">Monsters</h2><p class="dim" style="margin-bottom:16px">Monsters with a random element get a new one each time they appear. Fire is strong against wind, wind against earth, earth against water, and water against fire. Light and darkness hurt each other the most.</p>${beastTable(m)}` : ''}</section>` : ''}`;
 };
 
