@@ -39,7 +39,6 @@ section{padding:clamp(24px,3.5vw,44px) var(--side) 56px}
 .roads a,.jump button,.more{background:var(--lift);color:var(--ink);font:16px/1.4 var(--text);padding:9px 14px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;min-height:42px}
 .roads a:hover,.jump button:hover,.more:hover{background:var(--line)}
 .more{display:inline-block;margin-top:16px}
-footer{background:var(--bar);border-top:1px solid var(--line);padding:28px var(--side);color:var(--dim);display:grid;gap:6px;font-size:15px}
 
 /* class and equipment pages: the class tree on the left, the tables on the right */
 .split{display:grid;grid-template-columns:168px minmax(0,1fr);gap:40px;align-items:start}
