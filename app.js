@@ -5,26 +5,30 @@ const num = n => Number(n).toLocaleString('en-GB'), span = ([a, b]) => a === b ?
 const cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.toLowerCase();
 const areaOf = Object.fromEntries(G.areas.map(a => [a.k, a])), classOf = Object.fromEntries(G.classes.map(c => [c.n, c]));
 const byName = (a, b) => a.n.localeCompare(b.n), hunts = G.areas.filter(a => a.l).sort(byName);
-let mark = '';
+let mark = '', level = '';
 
 /* cols: [heading, row => html, class of the cell]. The first column names the row. A column with nothing in it is left out. */
 const table = (cols, rows, name = r => r.n) => {
   const body = rows.map(r => cols.map(c => c[1](r))), use = cols.map((c, i) => i).filter(i => body.some(b => b[i] !== ''));
   const plain = h => h.replace(/<small>.*/, '');
-  return `<div class="scroll"><table class="data"><thead><tr>${use.map(i => `<th scope="col">${cols[i][0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, k) => `<tr data-n="${esc(name(r))}">${use.map(i => i ? `<td class="${cols[i][2] || ''}" data-l="${plain(cols[i][0])}">${body[k][i] === '' ? 'None' : body[k][i]}</td>` : `<th scope="row">${body[k][0]}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table class="data"><thead><tr>${use.map(i => `<th scope="col">${cols[i][0]}</th>`).join('')}</tr></thead><tbody>${rows.map((r, k) => `<tr data-n="${esc(name(r))}"${typeof r.l === 'number' ? ` data-lv="${r.l}"` : ''}>${use.map(i => i ? `<td class="${cols[i][2] || ''}" data-l="${plain(cols[i][0])}">${body[k][i] === '' ? 'None' : body[k][i]}</td>` : `<th scope="row">${body[k][0]}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 
 /* ---------- which list something belongs to: Common or a class ---------- */
 const STAFF = ['Priest', 'Wizard', 'Druid'];
 const groupsOf = e => e.k === 'Staff' ? STAFF : [e.c || 'Common'];
 const order = ['Common', ...G.classes.map(c => c.n)], gearGroups = order.filter(g => G.equipment.some(e => groupsOf(e).includes(g)));
-/* one column per first class, with its advanced classes underneath */
-const tabs = (kind, list, on) => {
-  const tab = (g, cls = '') => `<a class="${cls}" href="#${kind}-${low(g)}"${g === on ? ' aria-current="page"' : ''}>${g}</a>`;
-  return `<nav class="tabs" aria-label="Common or class">${tab('Common', 'first')}<div class="tree">${G.classes.filter(c => !c.b).map(b => {
-    const adv = G.classes.filter(c => c.b === b.n && list.includes(c.n));
-    return `<div>${tab(b.n, 'first')}${adv.length ? `<div class="under">${adv.map(c => tab(c.n)).join('')}</div>` : ''}</div>`; }).join('')}</div></nav>`;
+/* the class tree beside the tables: advanced classes under their first class. Narrow screens get a drop-down list. */
+const tree = (kind, list, on) => {
+  const tab = (g, cls = '') => `<a class="${cls}" href="#${kind}-${low(g)}"${g === on ? ' aria-current="page"' : ''}>${g}</a>`, opt = (g, t = g) => `<option value="${kind}-${low(g)}"${g === on ? ' selected' : ''}>${t}</option>`;
+  const kin = G.classes.filter(c => !c.b).map(b => [b.n, G.classes.filter(c => c.b === b.n && list.includes(c.n)).map(c => c.n)]);
+  return `<nav class="tree" aria-label="Common or class">${tab('Common', 'first')}${kin.map(([b, adv]) => `${tab(b, 'first')}<div class="under">${adv.map(c => tab(c)).join('')}</div>`).join('')}</nav>
+  <label class="pick"><span>Class</span><select id="pick">${opt('Common')}${kin.map(([b, adv]) => opt(b) + adv.map(c => opt(c, `\u00a0\u00a0\u00a0${c}`)).join('')).join('')}</select></label>`;
 };
+/* buttons that jump to a table, and the level box */
+const tools = heads => `<div class="tools"><div class="jump">${heads.length > 1 ? heads.map(h => `<button type="button" data-jump="${h}">${h}</button>`).join('') : ''}</div>
+  <label class="level">Show up to level <input id="level" type="number" min="1" max="99" inputmode="numeric" placeholder="Any" value="${level}"></label></div><p class="none" id="none" hidden>Nothing here at that level yet.</p>`;
+const block = (h, t) => `<div class="block" data-h="${h}"><h2 class="band">${h}</h2>${t}</div>`;
 const itemLink = n => { const e = G.equipment.find(x => x.n === n); return e ? `<a href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(n)}">${esc(n)}</a>` : esc(n); };
 const areaKey = Object.fromEntries(G.areas.map(a => [a.n, a.k]));
 const beastLink = (n, area) => `<a href="#area-${areaKey[area]}" data-mark="${esc(n)}">${esc(n)}</a>`;
@@ -39,7 +43,7 @@ const abilityTable = (rows, spells) => table([
   ['Required items', a => [a.g ? `${num(a.g)} coins` : '', ...a.it.map(esc)].filter(Boolean).join(', ')],
   ['Learned from', a => a.w.map(esc).join(', ')], ['Cooldown', a => `${a.cd}s`]
 ], rows);
-const abilities = c => ['skill', 'spell'].map(t => [t, G.abilities.filter(a => a.t === t && a.c === c)]).filter(x => x[1].length).map(([t, l]) => `<h2 class="band">${cap(t)}s</h2>${abilityTable(l, t === 'spell')}`).join('');
+const abilities = c => ['skill', 'spell'].map(t => [t, G.abilities.filter(a => a.t === t && a.c === c)]).filter(x => x[1].length).map(([t, l]) => block(cap(t) + 's', abilityTable(l, t === 'spell'))).join('');
 const where = e => {
   const by = t => e.w.filter(w => w[0] === t), out = [], shop = by('shop'), named = shop.filter(s => s[1]), d = by('drop');
   if (shop.length) out.push(named.length ? `Sold by ${named.map(s => `${esc(s[1])} in ${esc(s[2])}`).join(', ')}` : 'Sold by a teacher you have to find');
@@ -50,10 +54,10 @@ const where = e => {
 };
 const effect = e => [...e.m.map(([k, v]) => `${v > 0 ? '+' : ''}${num(v)} ${k}`), ...(e.e ? [e.e === 'random' ? 'Random element' : `${cap(e.e)} ${e.s === 'necklace' ? 'attack' : 'defense'}`] : [])].join(', ');
 const PLURAL = { weapon: 'Weapons', armor: 'Armor', shield: 'Shields', helmet: 'Helmets', necklace: 'Necklaces', earrings: 'Earrings', ring: 'Rings', gauntlet: 'Gauntlets', belt: 'Belts', greaves: 'Greaves', boots: 'Boots' };
-const itemTables = g => Object.keys(PLURAL).map(s => [s, G.equipment.filter(e => e.s === s && groupsOf(e).includes(g))]).filter(x => x[1].length).map(([s, l]) => `<h2 class="band">${PLURAL[s]}</h2>${table([
+const itemTables = g => Object.keys(PLURAL).map(s => [s, G.equipment.filter(e => e.s === s && groupsOf(e).includes(g))]).filter(x => x[1].length).map(([s, l]) => block(PLURAL[s], table([
   ['Name', e => esc(e.n)], ['Level', e => e.l], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''], ['Effect', effect, 'wide'],
-  ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? `${num(e.p)} coins` : 'Not sold'], ['Where to get it', where, 'wide']
-], l)}`).join('');
+  ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? `${num(e.p)} coins` : 'Not sold', 'n'], ['Where to get it', where, 'wide']
+], l))).join('');
 const fold = (l, n, what) => l.length > n ? `<details><summary>${l.length} ${what}</summary>${l.join(', ')}</details>` : l.join(', ');
 const beastTable = rows => table([
   ['Name', m => esc(m.n)], ['Level', m => span(m.l)], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
@@ -67,39 +71,52 @@ const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n
 const questTable = (rows, cls) => table([
   ['Name', q => esc(q.n)], ['Level', q => q.h ? `${q.l} to ${q.h}` : q.l], ...(cls ? [['Class', q => esc(q.c)]] : []),
   ['Start', q => q.w ? `${esc(q.w[0])}<br><a href="#area-${q.w[2]}">${esc(q.w[1])}</a>` : 'Someone you have to find'],
-  ['What to do', q => esc(q.d), 'wide'], ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' '],
+  ['What to do', q => esc(q.d), 'wide'], ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' ', 'mid'],
   ['Again', q => q.again === null ? ' ' : q.again < 0 ? 'As often as you like' : q.again ? `Every ${q.again} hours` : 'Once']
 ], rows);
 const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 'The dugons of the monk'], ['path', 'Advanced paths']];
 
 /* ---------- pages ---------- */
 const V = {
-  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>A player's guide to the classes, magic, gear, monsters and places of the world.</p><div class="btns"><a class="btn" href="#classes">Choose a class</a><a class="btn two" href="#areas">See the world</a></div></div></section>`,
+  home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p><div id="slot"></div>
+  <nav class="doors" aria-label="Pages">${[['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></div></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
-  ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><h2>${b.n}</h2><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
+  ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
   quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
   areas: () => `<section><div class="head"><div><h1>Areas</h1><p>Open a place to see its monsters, shops and trainers.</p></div></div><h2 class="band">Places with monsters</h2>${areaTable(hunts)}<h2 class="band">Towns</h2>${areaTable(G.areas.filter(a => !a.l).sort(byName))}</section>`
 };
-const gearPage = g => `<section><div class="head"><div><h1>${g} equipment</h1><p>${g === 'Common' ? 'Any class can wear these.' : `Made for the ${g}. Common equipment fits every class.`} A lower AC is better: it means you take less damage.</p></div></div>${tabs('equipment', gearGroups, g)}${itemTables(g)}</section>`;
+const heads = html => [...html.matchAll(/data-h="([^"]+)"/g)].map(m => m[1]);
+const gearPage = g => { const t = itemTables(g); return `<section class="split">${tree('equipment', gearGroups, g)}<div><h1>${g} equipment</h1><p class="lead">${g === 'Common' ? 'Any class can wear these.' : `Made for the ${g}. Common equipment fits every class.`} A lower AC is better: it means you take less damage.</p>${tools(heads(t))}${t}</div></section>`; };
 const classPage = n => {
-  const c = classOf[n], gear = [n, c?.b].find(g => gearGroups.includes(g));
-  return `<section class="alt"><h1>${n}</h1><p style="margin:14px 0 20px;font-size:18px">${c ? esc(c.d) : 'Skills and spells that anyone can learn, whatever their class.'}</p>
-  ${c ? `<p class="dim" style="margin-bottom:20px">${c.b ? `An advanced path for a ${c.b} of level 50. You start again at level 1 and keep your ${c.b} abilities.${c.q ? ' Finding the right teacher is up to you.' : ''}` : 'Chosen at the Temple of Paths in Mileth.'}</p>` : ''}
-  <div class="btns">${c?.b ? `<a class="btn two" href="#class-${low(c.b)}">${c.b} skills and spells</a>` : ''}${gear ? `<a class="btn two" href="#equipment-${low(gear)}">${gear} equipment</a>` : ''}</div></section>
-  <section>${tabs('class', order, n)}${abilities(c ? n : '')}</section>`;
+  const c = classOf[n], gear = [n, c?.b].find(g => gearGroups.includes(g)), t = abilities(c ? n : '');
+  return `<section class="split">${tree('class', order, n)}<div><h1>${n}</h1><p class="lead">${c ? esc(c.d) : 'Skills and spells that anyone can learn, whatever their class.'}</p>
+  ${c ? `<p class="dim" style="margin-top:10px">${c.b ? `An advanced path for a ${c.b} of level 50. You start again at level 1 and keep your ${c.b} abilities.${c.q ? ' Finding the right teacher is up to you.' : ''}` : 'Chosen at the Temple of Paths in Mileth.'}</p>` : ''}
+  ${gear ? `<a class="more" href="#equipment-${low(gear)}">See ${gear} equipment</a>` : ''}${tools(heads(t))}${t}</div></section>`;
 };
 const areaPage = a => {
   const m = G.monsters.filter(x => x.a === a.k), road = k => `<a href="#area-${k}">${esc(areaOf[k].n)}</a>`;
-  return `<section class="alt"><div class="place"><div><h1>${esc(a.n)}</h1><p style="margin-top:14px;font-size:18px">${esc(a.d)}</p></div>
+  return `<section style="padding-bottom:0"><div class="place"><div><h1>${esc(a.n)}</h1><p class="lead">${esc(a.d)}</p></div>
   <dl>${a.l || a.only ? `<div><dt>Who may enter</dt><dd>${entry(a)}</dd></div>` : ''}${a.walk.length ? `<div><dt>On foot</dt><dd class="roads">${a.walk.map(road).join('')}</dd></div>` : ''}${a.map.length ? `<div><dt>By the world map</dt><dd class="roads">${a.map.map(road).join('')}</dd></div>` : ''}</dl></div></section>
   ${a.shops.length || m.length ? `<section>${a.shops.length ? `<h2 class="band">Shops and trainers</h2>${table([['Name', s => esc(s[0])], ['Place', s => esc(s[1])], ['What they do', s => esc(cap(s[2])), 'wide']], a.shops, s => s[0])}` : ''}${m.length ? `<h2 class="band">Monsters</h2><p class="dim" style="margin-bottom:16px">Monsters with a random element get a new one each time they appear. Fire is strong against wind, wind against earth, earth against water, and water against fire. Light and darkness hurt each other the most.</p>${beastTable(m)}` : ''}</section>` : ''}`;
 };
 
 /* ---------- moving around ---------- */
+const useLevel = () => {
+  const max = Number(level) || Infinity, blocks = [...page.querySelectorAll('.block')];
+  blocks.forEach(b => { const rows = [...b.querySelectorAll('tr[data-lv]')]; rows.forEach(r => r.hidden = r.dataset.lv > max); b.hidden = rows.every(r => r.hidden); });
+  page.querySelectorAll('[data-jump]').forEach(j => j.hidden = blocks.find(b => b.dataset.h === j.dataset.jump).hidden);
+  if ($('none')) $('none').hidden = blocks.some(b => !b.hidden);
+};
+/* a table that fits needs no sideways scrolling, so its headings can stay in view */
+const fit = () => page.querySelectorAll('.scroll').forEach(s => { s.classList.remove('fits'); s.classList.toggle('fits', s.scrollWidth <= s.clientWidth); });
+const bar = find.closest('.find');
 const show = keep => {
   const h = location.hash.slice(1) || 'home', [kind, ...rest] = h.split('-'), tail = rest.join('-'), pick = list => list.find(g => low(g) === tail);
   const c = kind === 'class' && pick(order), a = kind === 'area' && areaOf[tail], g = kind === 'equipment' && (pick(gearGroups) || 'Common');
+  if (mark) level = '';   // never hide the row someone searched for
+  document.querySelector('header').append(bar);   // the one search box sits in the banner on the front page, else in the header
   page.innerHTML = c ? classPage(c) : a ? areaPage(a) : g ? gearPage(g) : (V[h] || V.home)();
+  $('slot')?.append(bar); useLevel(); fit();
   const tab = c ? 'classes' : a ? 'areas' : g ? 'equipment' : h;
   document.querySelectorAll('header nav a').forEach(x => x.hash === '#' + tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const row = mark && [...page.querySelectorAll('tr[data-n]')].find(r => r.dataset.n === mark); mark = '';
@@ -109,6 +126,8 @@ const show = keep => {
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-mark]');
   if (a) { mark = a.dataset.mark; if (location.hash === a.hash) { e.preventDefault(); show(); } }
+  const j = e.target.closest('[data-jump]');
+  if (j) { const b = [...page.querySelectorAll('.block')].find(x => x.dataset.h === j.dataset.jump); scrollTo(0, b.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 14); }
   if (a) find.value = '';
   if (!e.target.closest('.find') || e.target.closest('#found a')) found.hidden = true;
 });
@@ -123,6 +142,9 @@ find.addEventListener('input', () => {
     ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, level ${span(m.l)}`))].join('') || '<p>Nothing is called that.</p>';
 });
 find.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } if (e.key === 'Enter' && e.target === find) found.querySelector('a')?.click(); });
+page.addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
+page.addEventListener('input', e => { if (e.target.id === 'level') { level = e.target.value; useLevel(); } });
+addEventListener('resize', fit); document.fonts?.ready.then(fit);
 addEventListener('hashchange', () => show());
 show(true);
 }
