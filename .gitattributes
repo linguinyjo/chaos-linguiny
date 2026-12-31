@@ -1,0 +1,2 @@
+# the launcher checks these files byte by byte, so git must not change their line endings
+client/** -text

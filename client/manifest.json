@@ -1,0 +1,314 @@
+{
+  "version": "2026.12.29.1706",
+  "serverHost": "165.22.126.159",
+  "serverPort": 4200,
+  "clientMd5": "3244dc0e68cd26f4fb1626da3673fda8",
+  "files": [
+    {
+      "archive": "hades.dat",
+      "entry": "MNS966.MPF",
+      "sha256": "b3eb9f0992ab633ab2ce2f2c0f7b8a882ee12ce7e7591d7e19bf6ba60793f3f6",
+      "size": 35308
+    },
+    {
+      "archive": "hades.dat",
+      "entry": "MNS967.MPF",
+      "sha256": "931bc6a9f172c2b9a760d6a84efb7b0cee577497c0699e4291cfae461556f605",
+      "size": 35276
+    },
+    {
+      "archive": "hades.dat",
+      "entry": "MNS968.MPF",
+      "sha256": "dad12fedebecd8d2421adf709a7fdfea42484e37269655f8217042c5d48d8bdc",
+      "size": 35212
+    },
+    {
+      "archive": "khanmad.dat",
+      "entry": "ma004e.epf",
+      "sha256": "616316133f7e12d94a5eda22e04059a18819db1f3bbfe58d28c267433851258a",
+      "size": 1213
+    },
+    {
+      "archive": "khanmad.dat",
+      "entry": "MA009E.epf",
+      "sha256": "98b010e1da29083d96c2696d6337b468f676331980a74d1e51165b3dfeb6815e",
+      "size": 981
+    },
+    {
+      "archive": "khanmad.dat",
+      "entry": "ma014e.epf",
+      "sha256": "355ccdf4a4713bf0150817321dff5cf2addaaa3cae4d8424541a6c47495d41eb",
+      "size": 1653
+    },
+    {
+      "archive": "khanmad.dat",
+      "entry": "ma024e.epf",
+      "sha256": "2ee1c1d2d75db878830c3fc1509893cf807bcc6c385da4fb540c047013dcf2ec",
+      "size": 1783
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu004e.epf",
+      "sha256": "c0807cd2901624b2ee50448341449da23d4197c3f6813971687cae3087f10fb6",
+      "size": 10067
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu005b.epf",
+      "sha256": "745c66bf8b8745267047a2c604b683fd2e03318296fb834d011d52d2033805ba",
+      "size": 7022
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu009e.epf",
+      "sha256": "06511b1d1d544e8234d9cdb2d2430f62e9be1bcf35dc864318aa5473f98cf33b",
+      "size": 6685
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu010b.epf",
+      "sha256": "e389ac597fa952c4b98ea9a0ee3d6e653b5aecd23ddf015eea6b4dd6a4de7ac0",
+      "size": 9187
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu014e.epf",
+      "sha256": "2e20eee62b8861eebe957b77007db424464f7ef51568055af6a2c57bfed722f1",
+      "size": 12472
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu015b.epf",
+      "sha256": "8196f2beb1fa7004408ed8616f8f17a75a7afc27a627fde3f1010e289551674c",
+      "size": 10479
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu024e.epf",
+      "sha256": "c185e20f6396a616e6f0fa91126f4463c7e6957ccc544605a5088ec27caa2020",
+      "size": 7125
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu055b.epf",
+      "sha256": "86414db592492076e5c5c162ba9fdaf3ef2d50f6fe8114e4d284792fd4b9c6b0",
+      "size": 9187
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu056b.epf",
+      "sha256": "acc1bcd4f52e8d4161ce91a52a4473997f5094d3a910904c50af72c5f29f4098",
+      "size": 9187
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu057b.epf",
+      "sha256": "5e7761e62ea971dd759abeff52f0fb62d74e018ac16725984a224b78385bb7b7",
+      "size": 9187
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu058b.epf",
+      "sha256": "008fb500d590a2a8e74c6d1fd348feab72ff7b5769da6b9002077b738d54340c",
+      "size": 9187
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu075b.epf",
+      "sha256": "d27f267ee4061be631d9bafff8facc28751d87805cc42805b8e157048fd5399f",
+      "size": 7022
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu076b.epf",
+      "sha256": "a4f516956afdcef4569e9fdfc058bbf302bd641ee952bbc64517bb408b37a2f6",
+      "size": 7022
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu077b.epf",
+      "sha256": "0503dc9381774b5fb0944ee1a4ebe989df9d5e7961028bb1cfef2c22727e98bc",
+      "size": 7022
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu078b.epf",
+      "sha256": "5e5bd794ab0e5009ac993f9248ce7f13421b4a2f33a346f84e0a2e4ff1ff57c2",
+      "size": 7022
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu095b.epf",
+      "sha256": "e8fd237c3a6bba3de3f139fa7421d310afb37b8cc929f587c5461bacd7dd5ace",
+      "size": 10479
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu096b.epf",
+      "sha256": "40d7d8a1f67291c736e6ad0009efdffc741a7b0075a5bc6612af0349c83f4f74",
+      "size": 10479
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu097b.epf",
+      "sha256": "cc75ecf086f4ad0c4b4d5c2ab9bcd2c2c731221eff16499a72de8fa2a6402b23",
+      "size": 10479
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu098b.epf",
+      "sha256": "07992250e18d24e8d98711ba506e19ab163ab44fdddc46d7c71f86b2a8e0a4fa",
+      "size": 10479
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu236b.epf",
+      "sha256": "9006c2eb0061b5b49b1c21036ccd104ce78f866078cc92cce0aa8a7150e58e53",
+      "size": 12099
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu237b.epf",
+      "sha256": "895eb37b9563c5bc1afe487f769e3d8668ffff6e864c2c9dc369fb80c3775f15",
+      "size": 13438
+    },
+    {
+      "archive": "khanmtz.dat",
+      "entry": "mu238b.epf",
+      "sha256": "8b960dd942efeac7296f350857c0681c8a3c14d5d389164356d67924b865fb64",
+      "size": 13688
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu004e.epf",
+      "sha256": "4e7d407f8b4e32062f36899e90188461144fe04bb3cda1d3df4214286fc25733",
+      "size": 10415
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu005b.epf",
+      "sha256": "3d918d5f8d7adfeca0622a2178b56b1c3718c5eb4815cca90af35d4d40e4c21a",
+      "size": 8356
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu009e.epf",
+      "sha256": "85726ee7cb739cac86542b22c78a7c6434a7b65a040ba951ff5a59abbfaa7db8",
+      "size": 9031
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu010b.epf",
+      "sha256": "cd0e2079fd8187af2a8f1a6cf5140c24e25ef547854d449f818a257010be78cd",
+      "size": 9047
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu014e.epf",
+      "sha256": "db456877ea4c564fdc6f014deda2809d84f8835f454dd2de67f3de25bb0beb92",
+      "size": 4131
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu015b.epf",
+      "sha256": "6de5cd9a324205a330e098b1b732ac3ebdd2aeff9a58c5fe19ee022e2a13a47f",
+      "size": 8730
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu055b.epf",
+      "sha256": "695528ba16e3a40c710843b801bee409a080e533fa451b645d0e2de3d701e3ef",
+      "size": 9047
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu056b.epf",
+      "sha256": "10a545d32ca3b6e907aaddb2f488112eea03d0efc933c3c1880c799dac85d521",
+      "size": 9047
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu057b.epf",
+      "sha256": "ea3685399560ce407db38e69561fff22559499cda5a8e33aec41b6c7bcc8f114",
+      "size": 9047
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu058b.epf",
+      "sha256": "f541f9cd16dff2af0e26bba5c775fe80068bdfd4a54ce50c4a92cd8a50eccdc2",
+      "size": 9047
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu075b.epf",
+      "sha256": "d11882afd50c2387b86c897f44b07e7a6985f8bec4d37d626abcfccfab418f1b",
+      "size": 12318
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu076b.epf",
+      "sha256": "714fe896ff40b8e7415fb6e17175a61ebd74ca7ecce91fc8e05c48eb7e0daa87",
+      "size": 12318
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu077b.epf",
+      "sha256": "15ccf9446fccfa8e33cc13c9880696ae198246014f74f8330b47ae887de5a0f3",
+      "size": 12318
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu078b.epf",
+      "sha256": "f958ca6258d8f493fad5d4830cbf37174407b883a0060138ce78fc07af398155",
+      "size": 12318
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu095b.epf",
+      "sha256": "90aad46111911714a28ae372ed98d3903ec7b96165769f542db3f5a58258b103",
+      "size": 8683
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu096b.epf",
+      "sha256": "91537963513e9468daa3ee81ce73c89dfb692742c96c78df75e9f8c5527d300a",
+      "size": 8730
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu097b.epf",
+      "sha256": "a1bcfa105a4b516edc6f9b58d6beffb69e52e61bb536351f55b6d1353873de20",
+      "size": 8805
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu098b.epf",
+      "sha256": "775c4380b7d2f12ea53a8003de6a5456a951a156f7f50afb161cc7be6bb8eb40",
+      "size": 8805
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu236b.epf",
+      "sha256": "1514ef52961913518e9fa6e54f76d45025d18172e56b2be702b4b1b974c13ca1",
+      "size": 12607
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu237b.epf",
+      "sha256": "0f664de01e46aaa2de4e567d4c4a44f21e6d8acb9ff1bcfc720332869a7ca765",
+      "size": 12040
+    },
+    {
+      "archive": "khanwtz.dat",
+      "entry": "wu238b.epf",
+      "sha256": "d4672c570ba2f3d57467c9d0bc0eafae6d88afc5bd5ee5f265a384851f8ffb5c",
+      "size": 12071
+    },
+    {
+      "archive": "Legend.dat",
+      "entry": "skill_e.tbl",
+      "sha256": "171a17b23f65d21e25b6ac85763b59b925694c67486419b0d65e7f29c8952909",
+      "size": 3753
+    }
+  ]
+}

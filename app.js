@@ -88,11 +88,29 @@ const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 
 /* ---------- pages ---------- */
 const V = {
   home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p></div></section><section class="start"><div id="slot"></div>
-  <nav class="doors" aria-label="Pages">${[['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></section>`,
+  <nav class="doors" aria-label="Pages">${[['play', 'Play', 'Download the launcher and get started'], ['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></section>`,
+  play: () => `<section><div class="head"><div><h1>Play</h1><p>You need a Windows 10 or 11 PC. The launcher sets up the game in its own folder and leaves your official Dark Ages as it is.</p></div></div>
+  <ol class="steps"><li><h2>Install Dark Ages</h2><p>Our game needs the official Dark Ages, version 7.41. Get it from the <a href="https://www.darkages.com/download/download.html" rel="noopener">official download page</a>. If you have it already, go to step 2.</p></li>
+  <li><h2>Download the launcher</h2><div id="get"><p class="dim">Looking for the download.</p></div></li>
+  <li><h2>Start it</h2><p>Open ChaosLauncher.exe. Windows may say it protected your PC, because the launcher is new and not signed. Choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
+  <li><h2>Play</h2><p>The launcher finds Dark Ages, adds our art and lights up the Play button. If it can't find the game, choose its folder at the bottom of the window. Then create a character in the game, with a password you don't use anywhere else.</p></li></ol></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
   ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
   quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
   areas: () => `<section><div class="head"><div><h1>Areas</h1><p>Open a place to see its monsters, shops and trainers.</p></div></div><h2 class="band">Places with monsters</h2>${areaTable(hunts)}<h2 class="band">Towns</h2>${areaTable(G.areas.filter(a => !a.l).sort(byName))}</section>`
+};
+/* The launcher is a file of the newest release on GitHub. Until there is one, the page says so instead of offering a broken link. */
+const REPO = 'linguinyjo/chaos-linguiny', FILE = 'ChaosLauncher.exe', LATEST = `https://github.com/${REPO}/releases/latest/download/${FILE}`;
+let launcher;   // asked once per visit
+const offer = async () => {
+  launcher ??= fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(async r => {
+    if (r.status === 404) return null;
+    if (!r.ok) return { url: LATEST };
+    const f = (await r.json()).assets.find(x => x.name === FILE);
+    return f ? { url: LATEST, mb: Math.round(f.size / 1e6) } : null;
+  }).catch(() => ({ url: LATEST }));
+  const l = await launcher, box = $('get');
+  if (box) box.innerHTML = l ? `<a class="download" href="${l.url}">Download for Windows</a>${l.mb ? `<p class="dim">${l.mb} MB</p>` : ''}` : '<p>The download isn\'t ready yet. Please come back soon.</p>';
 };
 const heads = html => [...html.matchAll(/data-h="([^"]+)"/g)].map(m => m[1]);
 const gearPage = g => { const t = itemTables(g); return `<section class="split">${tree('equipment', gearGroups, g)}<div><h1>${g} equipment</h1><p class="lead">${g === 'Common' ? 'Any class can wear these.' : `Made for the ${g}. Common equipment fits every class.`} A lower AC is better: it means you take less damage.</p>${tools(heads(t))}${t}</div></section>`; };
@@ -125,7 +143,7 @@ const show = keep => {
   if (mark) upTo = '';   // never hide the row someone searched for
   document.querySelector('header').append(bar);   // the one search box sits in the banner on the front page, else in the header
   page.innerHTML = c ? classPage(c) : a ? areaPage(a) : g ? gearPage(g) : (V[h] || V.home)();
-  $('slot')?.append(bar); useLevel(); fit();
+  $('slot')?.append(bar); useLevel(); fit(); if ($('get')) offer();
   const tab = c ? 'classes' : a ? 'areas' : g ? 'equipment' : h;
   document.querySelectorAll('header nav a').forEach(x => x.hash === '#' + tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const row = mark && [...page.querySelectorAll('tr[data-n]')].find(r => r.dataset.n === mark); mark = '';
