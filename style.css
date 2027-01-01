@@ -37,9 +37,14 @@ section{padding:clamp(24px,3.5vw,44px) var(--side) 56px}
 
 .head{margin-bottom:8px}
 .band{margin:36px 0 12px}
-.kin{margin-top:12px}.head+.kin{margin-top:24px}.head p{margin-top:10px}
-.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.person{background:var(--panel);border-radius:8px;padding:16px 18px;text-decoration:none}.person:hover{background:var(--lift)}.person p{font-size:15px;color:var(--dim);margin-top:4px}
+/* a class on the left, with lines to its two advanced classes on the right */
+.kin{--gap:36px;--wire:2px solid var(--edge);display:grid;grid-template-columns:1fr 1.25fr;gap:calc(var(--gap)*2);align-items:center;margin-top:36px;max-width:1040px}.head+.kin{margin-top:28px}
+.kin>.person,.paths>div{position:relative}.paths{display:grid;grid-auto-rows:1fr}.paths>div{display:grid;padding:8px 0}
+.kin>.person::after{content:"";position:absolute;left:100%;top:50%;width:var(--gap);border-top:var(--wire);translate:0 -1px}
+.paths>div::before{content:"";position:absolute;right:100%;width:var(--gap);border-left:var(--wire)}
+.paths>div:first-child::before{top:50%;bottom:0;border-top:var(--wire)}.paths>div:last-child::before{top:0;bottom:50%;border-bottom:var(--wire)}
+.head p{margin-top:10px}
+.person{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;text-decoration:none}.person:hover{background:var(--lift)}.person p{font-size:15px;color:var(--dim);margin-top:4px}
 .place{display:grid;grid-template-columns:1.6fr 1fr;gap:20px 56px}.place dl{margin:0;display:grid;gap:14px;align-content:start}.place dt{color:var(--dim);font-size:15px;margin-bottom:4px}.place dd{margin:0}
 .roads,.jump{display:flex;flex-wrap:wrap;gap:8px}
 .roads a,.jump button,.more{background:var(--lift);color:var(--ink);font:16px/1.4 var(--text);padding:9px 14px;border:0;border-radius:8px;text-decoration:none;cursor:pointer;min-height:42px}
@@ -70,6 +75,10 @@ td a,tbody th a,summary{color:var(--link);text-underline-offset:3px;text-decorat
 .num{text-align:right;white-space:nowrap}.n{white-space:nowrap}.wide{min-width:220px}.mid{min-width:130px}td .dim{white-space:nowrap}
 .el::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--e)}.el{white-space:nowrap}
 
+/* icons: 32 pixels each, 20 in a row in one picture */
+tr:has(>th .with)>*{vertical-align:middle}.with{display:flex;align-items:center;gap:10px}.ico{flex:none;width:32px;height:32px;background:var(--icons) calc(var(--x)*-32px) calc(var(--y)*-32px) no-repeat}
+.beast{flex:none;width:72px;display:flex;justify-content:center;align-items:center}.beast img{display:block}#found .beast{width:40px}#found a{gap:12px}td .with{margin:2px 0}
+
 /* maps: every area folds open to its rooms */
 .atlas{margin-top:20px;columns:3;column-gap:40px}.atlas details{break-inside:avoid;border-bottom:1px solid var(--line);padding:2px 0}
 .atlas summary{padding:9px 4px;color:var(--strong);font-weight:700;white-space:normal}.atlas summary .dim{font-weight:400;font-size:15px;margin-left:4px}
@@ -79,7 +88,7 @@ td a,tbody th a,summary{color:var(--link);text-underline-offset:3px;text-decorat
 .board{position:relative;margin-top:16px;height:min(68vh,700px);background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .board canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.board #wait{position:absolute;inset:0;display:grid;place-items:center;max-width:none;color:var(--dim)}
 .board output{position:absolute;left:10px;bottom:10px;background:var(--bg);color:var(--strong);padding:4px 10px;border-radius:6px;font-size:16px;pointer-events:none}.board output:empty{display:none}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--dim);font-size:15px}.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--e)}.key .sq::before{border-radius:2px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--dim);font-size:15px}.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--e)}.key .sq::before{border-radius:2px}.key.real .sq{display:none}
 [aria-pressed=true]{outline:2px solid var(--edge)}
 .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px 40px;margin-top:24px}.sides ul{list-style:none;margin:8px 0 0;padding:0}.sides li{padding:5px 0;border-bottom:1px solid var(--line)}.sides a{color:var(--link);text-underline-offset:3px}
 .sides button{font:15px var(--text);color:var(--dim);background:none;border:0;padding:4px;cursor:pointer;float:right}.sides button:hover{color:var(--strong);text-decoration:underline}.sides h2{font-size:19px}
@@ -95,7 +104,7 @@ td a,tbody th a,summary{color:var(--link);text-underline-offset:3px;text-decorat
 @media(max-width:1080px){
  :root{--top:112px}
  header{flex-wrap:wrap;gap:4px 16px}header .find{flex:1;width:auto}header nav{order:3;flex:1 1 100%;gap:0;justify-content:space-between;margin-inline:-8px}header nav a{padding:9px 10px}
- .people,.place{grid-template-columns:1fr}
+ .place{grid-template-columns:1fr}
  .hero{height:250px;background-position:69% 80%}.doors{grid-template-columns:1fr 1fr}
  .scroll{overflow:visible}.data thead,.data colgroup{display:none}.data,.data tbody{display:block}
  .data tr{display:block;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
@@ -103,4 +112,4 @@ td a,tbody th a,summary{color:var(--link);text-underline-offset:3px;text-decorat
  .data td{padding-left:8.5em!important;min-height:26px}.data td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em;color:var(--dim)}
 }
 @media(max-width:1080px){.maps{display:block}.maps .atlas{display:none}.maps>div:first-child{position:static;margin-bottom:10px}.atlas{columns:2}.formulas .scroll{overflow-x:auto}}
-@media(max-width:640px){.atlas{columns:1}header nav{flex-wrap:wrap;justify-content:flex-start}header nav a{padding:6px 8px}:root{--top:150px}.sums th,.sums td{padding:7px 6px}.sums thead th{white-space:normal}.board{height:60vh}}
+@media(max-width:640px){.kin{--gap:14px;grid-template-columns:minmax(0,.8fr) 1fr}.person{padding:12px}.atlas{columns:1}header nav{flex-wrap:wrap;justify-content:flex-start}header nav a{padding:6px 8px}:root{--top:150px}.sums th,.sums td{padding:7px 6px}.sums thead th{white-space:normal}.board{height:60vh}}

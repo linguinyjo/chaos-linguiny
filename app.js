@@ -6,6 +6,11 @@ const cap = s => s[0].toUpperCase() + s.slice(1), low = s => s.toLowerCase();
 const areaOf = Object.fromEntries(G.areas.map(a => [a.k, a])), classOf = Object.fromEntries(G.classes.map(c => [c.n, c]));
 const byName = (a, b) => a.n.localeCompare(b.n), hunts = G.areas.filter(a => a.l).sort(byName);
 let mark = '', upTo = '';
+/* icons share one picture, 20 in a row. Monsters and people have their own, shown at their real size unless they are very big */
+document.documentElement.style.setProperty('--icons', `url("${G.icons}")`);
+const icon = i => i >= 0 ? `<i class="ico" style="--x:${i % 20};--y:${Math.floor(i / 20)}"></i>` : '';
+const beast = (b, max = 72) => { if (!b) return '<i class="beast"></i>'; const f = Math.min(1, max / b[1], max / b[2]); return `<i class="beast"><img src="art/beasts/${b[0]}.webp" alt="" loading="lazy" width="${Math.round(b[1] * f)}" height="${Math.round(b[2] * f)}"></i>`; };
+const withPic = (pic, n) => `<span class="with">${pic}<span>${n}</span></span>`;
 /* The guide speaks in circles, as the server defines them. Something that starts or ends partway through a circle names its level instead, never both. */
 const STARTS = [1, 11, 41, 71, 99], circle = l => STARTS.filter(s => s <= l).length, lastOf = c => (STARTS[c] || 100) - 1;
 const circles = (a, b = a) => circle(a) === circle(b) ? `Circle ${circle(a)}` : `Circles ${circle(a)}–${circle(b)}`;
@@ -13,7 +18,7 @@ const needs = (a, b) => STARTS.includes(a) && (!b || b === lastOf(circle(b))) ? 
 const needCell = (a, b) => `<span data-v="${a}">${needs(a, b)}</span>`;
 
 /* Widths by heading, the same in every table, so the columns of a page line up. The column without a width takes what is left. */
-const WIDE = { Name: '15%', Level: '6em', Stats: '8.6em', Mana: '5em', Lines: '4.8em', 'Required skills': '12%', 'Required items': '13%', 'Learned from': '11%', Cooldown: '6.6em',
+const WIDE = { Name: '17%', Level: '6em', Stats: '8.6em', Mana: '5em', Lines: '4.8em', 'Required skills': '12%', 'Required items': '13%', 'Learned from': '11%', Cooldown: '6.6em',
   Type: '6.6em', 'Worn by': '6em', Needs: '7.6em', Price: '6.2em', 'Where to get it': '25%', Class: '7em', Start: '15%', Reward: '20%', Again: '8em', Place: '22%', 'Who may enter': '15%' };
 /* cols: [heading, row => html, class of the cell]. The first column names the row. A column with nothing in it is left out, but Effect stays: it is the one that stretches. */
 const table = (cols, rows, name = r => r.n, even = true) => {
@@ -43,7 +48,7 @@ const beastLink = (n, area) => `<a href="#area-${areaKey[area]}" data-mark="${es
 
 /* ---------- tables ---------- */
 const abilityTable = (rows, spells) => table([
-  ['Name', a => esc(a.n)], ['Level', a => needCell(a.l), 'n'],
+  ['Name', a => withPic(icon(a.ic), esc(a.n))], ['Level', a => needCell(a.l), 'n'],
   ['Stats<small>Str Int Wis Con Dex</small>', a => a.r ? a.r.join(' ') : '', 'n'],
   ['Description', a => esc(a.d), 'wide'],
   ...(spells ? [['Mana', a => num(a.mp || 0), 'num'], ['Lines', a => a.cl || '0', 'num']] : []),
@@ -63,13 +68,13 @@ const where = e => {
 const effect = e => [...e.m.map(([k, v]) => `${v > 0 ? '+' : ''}${num(v)} ${k}`), ...(e.e ? [e.e === 'random' ? 'Random element' : `${cap(e.e)} ${e.s === 'necklace' ? 'attack' : 'defense'}`] : [])].join(', ');
 const PLURAL = { weapon: 'Weapons', armor: 'Armor', shield: 'Shields', helmet: 'Helmets', necklace: 'Necklaces', earrings: 'Earrings', ring: 'Rings', gauntlet: 'Gauntlets', belt: 'Belts', greaves: 'Greaves', boots: 'Boots' };
 const itemTables = g => Object.keys(PLURAL).map(s => [s, G.equipment.filter(e => e.s === s && groupsOf(e).includes(g))]).filter(x => x[1].length).map(([s, l]) => block(PLURAL[s], table([
-  ['Name', e => esc(e.n)], ['Level', e => needCell(e.l), 'n'], ['Effect', effect, 'wide'], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''],
+  ['Name', e => withPic(icon(e.ic), esc(e.n))], ['Level', e => needCell(e.l), 'n'], ['Effect', effect, 'wide'], ['Type', e => e.k], ['Worn by', e => ({ M: 'Men', F: 'Women' })[e.g] || ''],
   ['Needs', e => ({ Staff: 'Staff Mastery', Bow: 'Archery', Harp: 'Instrumental' })[e.k] || (e.nm ? 'Not for monks' : '')], ['Price', e => e.p ? num(e.p) : '<span class="dim">Not sold</span>', 'num'], ['Where to get it', where, 'wide']
 ], l))).join('');
 const fold = (l, n, what) => l.length > n ? `<details><summary>${l.length} ${what}</summary>${l.join(', ')}</details>` : l.join(', ');
 const HUE = { fire: '#d2553d', water: '#4a86b8', wind: '#8fae7c', earth: '#a9793f', light: '#e0c050', darkness: '#6d5a80' };
 const beastTable = rows => table([
-  ['Name', m => esc(m.n)], ['Level', m => `<span data-v="${m.l[0]}">${circles(...m.l)}</span>`, 'n'], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
+  ['Name', m => withPic(beast(m.b), esc(m.n))], ['Level', m => `<span data-v="${m.l[0]}">${circles(...m.l)}</span>`, 'n'], ['Maps', m => fold(m.m.map(esc), 3, 'maps')],
   ['HP', m => span(m.hp), 'num'], ['AC', m => span(m.ac), 'num'], ['Exp', m => span(m.xp), 'num'], ['Element', m => m.e === 'none' ? '' : m.e === 'random' ? 'Random' : `<span class="el" style="--e:${HUE[m.e] || 'gray'}">${cap(m.e)}</span>`], ['Attacks first', m => m.ag ? 'Yes' : 'No'],
   ['Drops', m => fold(m.dr.map(([i, c]) => `${itemLink(i)} <span class="dim">${c}</span>`), 4, 'items'), 'wide'],
   ['Spells', m => fold(m.sp.map(esc), 4, 'spells')]
@@ -80,12 +85,13 @@ const areaTable = rows => table([['Name', a => `<a href="#area-${a.k}">${esc(a.n
 const questTable = (rows, cls) => table([
   ['Name', q => esc(q.n)], ['Level', q => needCell(q.l, q.h), 'n', '7.6em'],
   ['Start', q => q.w ? `${esc(q.w[0])}<br><a href="#area-${q.w[2]}">${esc(q.w[1])}</a>` : 'Someone you have to find'],
-  ['What to do', q => esc(q.d), 'wide'], ...(cls ? [['Class', q => esc(q.c)]] : []), ['Reward', q => q.r.map(x => `<div>${itemLink(x)}</div>`).join('') || ' ', 'mid'],
+  ['What to do', q => esc(q.d), 'wide'], ...(cls ? [['Class', q => esc(q.c)]] : []), ['Reward', q => q.r.map(x => `<div>${(i => i >= 0 ? withPic(icon(i), itemLink(x)) : itemLink(x))(G.items[x.replace(/^\d+ /, '')] ?? -1)}</div>`).join('') || ' ', 'mid'],
   ['Again', q => q.again === null ? ' ' : q.again < 0 ? 'As often as you like' : q.again ? `Every ${q.again} hours` : 'Once']
 ], rows);
 const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 'The dugons of the monk'], ['path', 'Advanced paths']];
 
 /* ---------- pages ---------- */
+const person = c => `<a class="person" href="#class-${low(c.n)}"><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></a>`;
 const V = {
   home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p></div></section><section class="start"><div id="slot"></div>
   <nav class="doors" aria-label="Pages">${[['play', 'Play', 'Download the launcher and get started'], ['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get'], ['maps', 'Maps', 'Every place from above, with its people and ways out'], ['formulas', 'Formulas', 'Hit chance, damage, and experience for each level']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></section>`,
@@ -95,7 +101,7 @@ const V = {
   <li><h2>Start it</h2><p>Open ChaosLauncher.exe. Windows may say it protected your PC, because the launcher is new and not signed. Choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
   <li><h2>Play</h2><p>The launcher finds Dark Ages, adds our art and lights up the Play button. If it can't find the game, choose its folder at the bottom of the window. Then create a character in the game, with a password you don't use anywhere else.</p></li></ol></section>`,
   classes: () => `<section><div class="head"><div><h1>Classes</h1><p>Open a class to see its skills and spells. <a href="#class-common">Common ones</a> can be learned by anyone.</p></div></div>
-  ${G.classes.filter(c => !c.b).map(b => `<div class="kin"><div class="people">${G.classes.filter(c => c.n === b.n || c.b === b.n).map(c => `<a class="person" href="#class-${low(c.n)}"><div><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></div></a>`).join('')}</div></div>`).join('')}</section>`,
+  ${G.classes.filter(c => !c.b).map(b => `<div class="kin">${person(b)}<div class="paths">${G.classes.filter(c => c.b === b.n).map(c => `<div>${person(c)}</div>`).join('')}</div></div>`).join('')}</section>`,
   quests: () => `<section><div class="head"><div><h1>Quests</h1><p>Where each quest starts, and what you get for it.</p></div></div>${QUESTS.map(([g, h]) => `<h2 class="band">${h}</h2>${questTable(G.quests.filter(q => q.g === g), g === 'path' || g === 'dugon')}`).join('')}</section>`,
   maps: () => `<section><div class="head"><div><h1>Maps</h1><p>Open a place to see its maps from above, with the people and the ways out. Some people are left off: finding them is part of a quest.</p></div></div>${mapList()}</section>`,
   formulas: () => formulas(),
@@ -126,7 +132,7 @@ const areaPage = a => {
   const m = G.monsters.filter(x => x.a === a.k), road = k => `<a href="#area-${k}">${esc(areaOf[k].n)}</a>`;
   return `<section style="padding-bottom:0"><div class="place"><div><h1>${esc(a.n)}</h1><p class="lead">${esc(a.d)}</p>${roomsOf(a.k).length ? `<details class="rooms"><summary>Maps (${roomsOf(a.k).length})</summary><div class="roads">${roomsOf(a.k).map(r => mapLink(r.k)).join('')}</div></details>` : ''}</div>
   <dl>${a.l || a.only ? `<div><dt>Who may enter</dt><dd>${entry(a)}</dd></div>` : ''}${a.walk.length ? `<div><dt>On foot</dt><dd class="roads">${a.walk.map(road).join('')}</dd></div>` : ''}${a.map.length ? `<div><dt>By the world map</dt><dd class="roads">${a.map.map(road).join('')}</dd></div>` : ''}</dl></div></section>
-  ${a.shops.length || m.length ? `<section>${a.shops.length ? `<h2 class="band">Shops and trainers</h2>${table([['Name', s => esc(s[0])], ['Place', s => esc(s[1])], ['What they do', s => esc(cap(s[2])), 'wide']], a.shops, s => s[0])}` : ''}${m.length ? `<h2 class="band">Monsters</h2><p class="dim" style="margin-bottom:16px">Monsters with a random element get a new one each time they appear. Fire is strong against wind, wind against earth, earth against water, and water against fire. Light and darkness hurt each other the most.</p>${beastTable(m)}` : ''}</section>` : ''}`;
+  ${a.shops.length || m.length ? `<section>${a.shops.length ? `<h2 class="band">Shops and trainers</h2>${table([['Name', s => withPic(beast(s[3]), esc(s[0]))], ['Place', s => esc(s[1])], ['What they do', s => esc(cap(s[2])), 'wide']], a.shops, s => s[0])}` : ''}${m.length ? `<h2 class="band">Monsters</h2><p class="dim" style="margin-bottom:16px">Monsters with a random element get a new one each time they appear. Fire is strong against wind, wind against earth, earth against water, and water against fire. Light and darkness hurt each other the most.</p>${beastTable(m)}` : ''}</section>` : ''}`;
 };
 
 /* ---------- maps: drawn from above on a canvas. The tiles are in maps.js, fetched the first time a map is opened ---------- */
@@ -137,11 +143,13 @@ const mapPage = p => `<section class="split maps"><div><a class="back" href="#ma
   <div class="tools"><div class="jump"><button type="button" data-map="in">Zoom in</button><button type="button" data-map="out">Zoom out</button><button type="button" data-map="fit">Whole map</button><button type="button" data-map="turn" aria-pressed="${turned}">Game angle</button></div>
   <p class="key"><span style="--e:#d9534a">Person</span><span style="--e:#8a4fd0">Way out</span><span class="sq" style="--e:#6aa6d1">Water</span><span class="sq" style="--e:#b5763a">Door</span><span class="sq" style="--e:#4b4641">Wall</span></p></div>
   <div class="board"><canvas id="map" role="img" aria-label="Map of ${esc(p.n)}"></canvas><output id="tile"></output><p id="wait">Loading the map.</p></div><div class="sides" id="sides"></div></div></section>`;
-let atlas, turned = false, landed = null, chart = null;
+let atlas, turned = true, landed = null, chart = null;
 const openAtlas = () => atlas ??= new Promise((yes, no) => { const s = document.createElement('script'); s.src = G.atlas; s.onload = () => yes(Object.fromEntries(window.ATLAS.map(m => [m.k, m]))); s.onerror = () => { atlas = null; s.remove(); no(); }; document.head.append(s); });
 /* ways out side by side to the same place are one crossing */
 const crossings = m => { const out = []; for (const w of m.x) { const c = out.find(o => o.to === w[2] && o.t.some(t => Math.abs(t[0] - w[0]) + Math.abs(t[1] - w[1]) === 1)); c ? c.t.push(w) : out.push({ to: w[2], t: [w] }); } return out; };
 const TILE = { '.': '#d9d2c3', '#': '#4b4641', '~': '#6aa6d1', D: '#b5763a' }, CELL = 8;
+/* the game's pictures: a tile is 28 across, and the floor starts 512 down, less the empty rows cut off the top (m.i[1]) */
+const ART = 28, FLOOR = 512;
 const drawMap = async p => {
   const at = landed; landed = null; chart = null;
   let m; try { m = (await openAtlas())[p.k]; } catch { if ($('wait')) $('wait').textContent = 'The map did not load. Please reload the page.'; return; }
@@ -150,7 +158,8 @@ const drawMap = async p => {
   const spot = (x, y) => `<button type="button" data-spot="${x},${y}">(${x}, ${y})</button>`, list = (h, l) => l.length ? `<div><h2>${h}</h2><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '', monsters = m.m.map(n => beastLink(n, areaOf[p.a].n));
   $('sides').innerHTML = list('People', m.p.map(([x, y, n]) => `${esc(n)} ${spot(x, y)}`)) + list('Ways out', [...crossings(m).map(c => { const t = c.t[c.t.length >> 1]; return `${mapLink(c.to, `${t[3]},${t[4]}`)} ${spot(t[0], t[1])}`; }), ...m.o.slice(0, 1).map(([x, y]) => `The world map ${spot(x, y)}`)]) + list('Monsters', monsters)
     + (m.z ? '<p class="dim">The ways out of this floor are not shown. Finding them is up to you.</p>' : '');
-  const c = cv.getContext('2d'), tip = $('tile'); let zoom = 1, px = 0, py = 0, mark = at && { x: at[0], y: at[1] }, tiles;
+  const c = cv.getContext('2d'), tip = $('tile'); let zoom = 1, px = 0, py = 0, mark = at && { x: at[0], y: at[1] }, tiles, art = null;
+  const above = () => turned && m.i ? (FLOOR - m.i[1]) / ART * CELL : 0;   // walls and trees stand up above the floor
   const to = (x, y) => turned ? [(x - y) * CELL * zoom + px, (x + y) * CELL / 2 * zoom + py] : [x * CELL * zoom + px, y * CELL * zoom + py];
   const from = (sx, sy) => { const a = (sx - px) / zoom / CELL, b = (sy - py) / zoom / CELL; return turned ? [Math.floor(a / 2 + b), Math.floor(b - a / 2)] : [Math.floor(a), Math.floor(b)]; };
   const shape = (g, x, y) => { g.beginPath(); [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].forEach(([a, b], i) => { const [u, v] = to(a, b); i ? g.lineTo(u, v) : g.moveTo(u, v); }); g.closePath(); };
@@ -163,14 +172,16 @@ const drawMap = async p => {
   };
   const draw = () => {
     const r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
-    c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); const [w, h] = full(), [ox, oy] = [px - (turned ? m.h * CELL * zoom : 0), py];
-    c.imageSmoothingEnabled = zoom < 1; c.drawImage(tiles, ox, oy, w * zoom, h * zoom);
+    c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, W, H); const [w, h] = full(), [ox, oy] = [px - (turned ? m.h * CELL * zoom : 0), py], real = turned && art;
+    if (real) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(art, ox, oy - above() * zoom, w * zoom, w * zoom * art.naturalHeight / art.naturalWidth); }
+    else { c.imageSmoothingEnabled = zoom < 1; c.drawImage(tiles, ox, oy, w * zoom, h * zoom); }
+    page.querySelector('.key').classList.toggle('real', !!real);
     const dot = (x, y, f) => { const [u, v] = to(x + .5, y + .5); c.beginPath(); c.arc(u, v, Math.max(4, Math.min(9, CELL * zoom * .42)), 0, 7); c.fillStyle = f; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); };
     [...m.x, ...m.o].forEach(([x, y]) => dot(x, y, '#8a4fd0')); m.p.forEach(([x, y]) => dot(x, y, '#d9534a'));
     if (mark) { const [u, v] = to(mark.x + .5, mark.y + .5); c.beginPath(); c.arc(u, v, Math.max(14, CELL * zoom), 0, 7); c.lineWidth = 6; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 3; c.strokeStyle = '#c2185b'; c.stroke(); }
   };
-  const look = () => { const W = cv.clientWidth, H = cv.clientHeight, [w, h] = full(); zoom = Math.min(W / w, H / h) * .96; if (mark) zoom = Math.max(zoom, 1.5);
-    if (mark) { px = py = 0; const [u, v] = to(mark.x + .5, mark.y + .5); px = W / 2 - u; py = H / 2 - v; } else { px = (W - w * zoom) / 2 + (turned ? m.h * CELL * zoom : 0); py = (H - h * zoom) / 2; } draw(); };
+  const look = () => { const W = cv.clientWidth, H = cv.clientHeight, [w, f] = full(), h = f + above(); zoom = Math.min(W / w, H / h) * .96; if (mark) zoom = Math.max(zoom, 1.5);
+    if (mark) { px = py = 0; const [u, v] = to(mark.x + .5, mark.y + .5); px = W / 2 - u; py = H / 2 - v; } else { px = (W - w * zoom) / 2 + (turned ? m.h * CELL * zoom : 0); py = (H - h * zoom) / 2 + above() * zoom; } draw(); };
   const grow = (f, x = cv.clientWidth / 2, y = cv.clientHeight / 2) => { const z = Math.max(.15, Math.min(8, zoom * f)); px = x - (x - px) * z / zoom; py = y - (y - py) * z / zoom; zoom = z; draw(); };
   const near = (sx, sy) => { const d = ([x, y]) => { const [u, v] = to(x + .5, y + .5); return Math.hypot(u - sx, v - sy); }, hit = (l, t) => l.map(o => [d(o), t, o]), all = [...hit(m.p, 'p'), ...hit(m.x, 'x'), ...hit(m.o, 'o')].filter(o => o[0] < 12).sort((a, b) => a[0] - b[0]); return all[0]; };
   const say = (sx, sy) => { const [x, y] = from(sx, sy), n = near(sx, sy), t = n ? [n[2][0], n[2][1]] : [x, y]; cv.style.cursor = n && n[1] === 'x' ? 'pointer' : 'grab';
@@ -187,6 +198,7 @@ const drawMap = async p => {
   cv.addEventListener('wheel', e => { e.preventDefault(); grow(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...pos(e)); }, { passive: false });
   chart = { in: () => grow(1.4), out: () => grow(1 / 1.4), fit: () => { mark = null; look(); }, turn: () => { turned = !turned; paint(); look(); }, spot: (x, y) => { mark = { x, y }; look(); cv.scrollIntoView({ block: 'nearest' }); }, draw };
   paint(); look();
+  if (m.i) { const im = new Image(); im.onload = () => { art = im; if ($('map') === cv) draw(); }; im.src = 'art/maps/' + m.i[0]; }
 };
 
 /* ---------- formulas: the numbers come from the server's code (G.rules), the words describe it ---------- */
@@ -271,14 +283,14 @@ document.addEventListener('click', e => {
 });
 find.addEventListener('input', () => {
   const q = low(find.value.trim()); if (found.hidden = q.length < 2) return;
-  const row = (attr, n, t) => `<a ${attr}><span>${esc(n)}<small>${esc(t)}</small></span></a>`;
+  const row = (attr, n, t, pic = '') => `<a ${attr}>${pic}<span>${esc(n)}<small>${esc(t)}</small></span></a>`;
   const by = (l, f) => l.filter(x => low(x.n).includes(q)).sort((a, b) => low(a.n).indexOf(q) - low(b.n).indexOf(q)).slice(0, 5).map(f);
   found.innerHTML = [...by(G.classes, c => row(`href="#class-${low(c.n)}"`, c.n, 'Class')), ...by(G.areas, a => row(`href="#area-${a.k}"`, a.n, 'Area')),
     ...by(G.places, p => row(`href="#map-${low(p.k)}"`, p.n, `Map, ${areaOf[p.a].n}`)),
-    ...by(G.abilities, a => row(`href="#class-${low(a.c || 'Common')}" data-mark="${esc(a.n)}"`, a.n, `${cap(a.t)}, ${a.c || 'Common'}, ${low(needs(a.l))}`)),
-    ...by(G.equipment, e => row(`href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(e.n)}"`, e.n, `Equipment, ${groupsOf(e).join(', ')}, ${low(needs(e.l))}`)),
+    ...by(G.abilities, a => row(`href="#class-${low(a.c || 'Common')}" data-mark="${esc(a.n)}"`, a.n, `${cap(a.t)}, ${a.c || 'Common'}, ${low(needs(a.l))}`, icon(a.ic))),
+    ...by(G.equipment, e => row(`href="#equipment-${low(groupsOf(e)[0])}" data-mark="${esc(e.n)}"`, e.n, `Equipment, ${groupsOf(e).join(', ')}, ${low(needs(e.l))}`, icon(e.ic))),
     ...by(G.quests, q => row(`href="#quests" data-mark="${esc(q.n)}"`, q.n, `Quest, ${low(needs(q.l, q.h))}`)),
-    ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, ${low(circles(...m.l))}`))].join('') || '<p>Nothing is called that.</p>';
+    ...by(G.monsters, m => row(`href="#area-${m.a}" data-mark="${esc(m.n)}"`, m.n, `Monster in ${areaOf[m.a].n}, ${low(circles(...m.l))}`, beast(m.b, 40)))].join('') || '<p>Nothing is called that.</p>';
 });
 find.closest('.find').addEventListener('keydown', e => { if (e.key === 'Escape') { found.hidden = true; find.focus(); } if (e.key === 'Enter' && e.target === find) found.querySelector('a')?.click(); });
 page.addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
