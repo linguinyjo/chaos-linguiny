@@ -204,7 +204,7 @@ const drawMap = async p => {
 /* ---------- formulas: the numbers come from the server's code (G.rules), the words describe it ---------- */
 const plainTable = (heads, rows) => `<div class="scroll"><table class="sums"><thead><tr>${heads.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => i ? `<td class="num">${v}</td>` : `<th scope="row">${v}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const rule = (h, t) => `<div class="block rule" data-h="${h}"><h2 class="band">${h}</h2>${t}</div>`, sum = t => `<p class="sum">${t}</p>`;
-const accuracy = l => Math.min(l, 41) * 1.5 + Math.max(0, l - 41) * 1.75, spellHit = (hit, mr) => Math.round(100 * (1 - Math.max(0, mr - hit * 1.75) / 70));
+const accuracy = l => Math.min(l, 41) * 1.5 + Math.max(0, Math.min(l, 70) - 41) * 1.75 + Math.max(0, l - 70) * 2, spellHit = (hit, mr) => Math.round(100 * (1 - Math.max(0, mr - hit * 1.75) / 70));
 const formulas = () => {
   const R = G.rules, kinds = ['None', 'Fire', 'Water', 'Wind', 'Earth', 'Light', 'Darkness']; let total = 0;
   const exp = R.tnl.map((n, i) => { const before = total; total += n; return [i + 1, num(n), num(before)]; }); exp.push([99, '–', num(total)]);
