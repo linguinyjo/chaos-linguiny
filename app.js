@@ -91,7 +91,7 @@ const questTable = (rows, cls) => table([
 const QUESTS = [['start', 'Getting started'], ['more', 'Adventures'], ['dugon', 'The dugons of the monk'], ['path', 'Advanced paths']];
 
 /* ---------- pages ---------- */
-const person = c => `<a class="person" href="#class-${low(c.n)}"><h3>${c.n}</h3><p>${esc(c.d.split('. ')[0].replace(/\.$/, ''))}.</p></a>`;
+const person = c => `<a class="person" href="#class-${low(c.n)}"><h3>${c.n}</h3></a>`;
 const V = {
   home: () => `<section class="hero"><div><h1>${esc(G.game)}</h1><p>The player's guide. Look something up, or pick a page.</p></div></section><section class="start"><div id="slot"></div>
   <nav class="doors" aria-label="Pages">${[['play', 'Play', 'Download the launcher and get started'], ['classes', 'Classes', 'Skills and spells, and who teaches them'], ['equipment', 'Equipment', 'What to wear, and where to get it'], ['areas', 'Areas', 'Monsters, drops, shops and trainers'], ['quests', 'Quests', 'Where they start, and what you get'], ['maps', 'Maps', 'Every place from above, with its people and ways out'], ['formulas', 'Formulas', 'Hit chance, damage, and experience for each level']].map(([k, n, d]) => `<a href="#${k}"><b>${n}</b>${d}</a>`).join('')}</nav></section>`,
